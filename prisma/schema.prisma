@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// A host: someone who rents out one or more properties.
+model User {
+  id             Int        @id @default(autoincrement())
+  username       String
+  email          String     @unique
+  password       String
+  membershipType String     @default("free")
+  propertyLimit  Int        @default(3)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  properties     Property[]
+  stays          Stay[]
+}
+
+model Property {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  name          String
+  slug          String
+  streetAddress String?
+  city          String?
+  state         String?
+  zipcode       String?
+  // The assistant the host chats with on the dashboard to try the property out.
+  assistantId   String?
+  // The property guide, as uploaded to OpenAI.
+  fileId        String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user        User         @relation(fields: [userId], references: [id])
+  stays       Stay[]
+
+  @@index([userId, slug])
+}
+
+// One guest's booking at a property.
+model Stay {
+  id                 Int       @id @default(autoincrement())
+  propertyId         Int
+  hostId             Int
+  guestName          String
+  phoneNumber        String?   @default("")
+  startDate          DateTime
+  endDate            DateTime
+  additionalInfo     String?   @default("")
+  // When the welcome message goes out.
+  initialContactDate DateTime?
+  // This guest's own assistant.
+  assistantId        String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  property     Property      @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  host         User          @relation(fields: [hostId], references: [id], onDelete: Cascade)
+  conversation Conversation?
+
+  @@index([propertyId])
+  @@index([hostId])
+  @@index([startDate])
+  @@index([phoneNumber])
+}
+
+model Conversation {
+  id        Int       @id @default(autoincrement())
+  stayId    Int       @unique
+  // The OpenAI thread that holds the conversation for the assistant.
+  threadId  String    @unique
+  createdAt DateTime  @default(now())
+
+  stay     Stay      @relation(fields: [stayId], references: [id], onDelete: Cascade)
+  messages Message[]
+}
+
+model Message {
+  id             Int       @id @default(autoincrement())
+  conversationId Int
+  role           Role
+  content        String
+  // Delivery status, as reported by the messaging provider.
+  status         String?
+  dateSent       DateTime
+  dateReceived   DateTime?
+  // The messaging provider's id for the message.
+  messageHandle  String?
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+  @@index([messageHandle])
+}
+
+enum Role {
+  GUEST
+  ASSISTANT
+}
