@@ -24,6 +24,7 @@ app.use("/api/users", require("./routes/users"));
 // Dashboard routes, scoped to the signed-in host.
 app.use("/api/assistants", requireHost, require("./routes/assistants"));
 app.use("/api/properties", requireHost, require("./routes/properties"));
+app.use("/api/stays", requireHost, require("./routes/stays"));
 app.use("/api/conversations", requireHost, require("./routes/conversations"));
 
 app.get("/", (req, res) => res.send("EasyStay API is running"));

@@ -13,8 +13,8 @@ const slugify = (text) =>
 // Only the fields a host may set. `assistantId` is the assistant the host
 // chats with on the dashboard to try the property out.
 function editableFields(body) {
-  const { name, streetAddress, city, state, zipcode, assistantId, fileId } = body;
-  const fields = { name, streetAddress, city, state, zipcode, assistantId, fileId };
+  const { name, streetAddress, city, state, zipcode, assistantId, fileId, fileName } = body;
+  const fields = { name, streetAddress, city, state, zipcode, assistantId, fileId, fileName };
   if (name) fields.slug = slugify(name);
   return fields;
 }
