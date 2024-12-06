@@ -13,6 +13,8 @@ app.use(
   })
 );
 
+// Stripe signs the raw request body, so its webhook is mounted before the JSON parser.
+app.use("/webhooks/stripe", express.raw({ type: "application/json" }), require("./routes/stripeWebhook"));
 app.use(express.json());
 
 // Webhooks from the messaging providers.
@@ -26,6 +28,7 @@ app.use("/api/assistants", requireHost, require("./routes/assistants"));
 app.use("/api/properties", requireHost, require("./routes/properties"));
 app.use("/api/stays", requireHost, require("./routes/stays"));
 app.use("/api/conversations", requireHost, require("./routes/conversations"));
+app.use("/api/billing", requireHost, require("./routes/billing"));
 
 app.get("/", (req, res) => res.send("EasyStay API is running"));
 
