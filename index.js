@@ -28,6 +28,7 @@ app.use("/api/assistants", requireHost, require("./routes/assistants"));
 app.use("/api/properties", requireHost, require("./routes/properties"));
 app.use("/api/stays", requireHost, require("./routes/stays"));
 app.use("/api/conversations", requireHost, require("./routes/conversations"));
+app.use("/api/files", requireHost, require("./routes/files"));
 app.use("/api/billing", requireHost, require("./routes/billing"));
 
 app.get("/", (req, res) => res.send("EasyStay API is running"));
