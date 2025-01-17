@@ -102,6 +102,15 @@ model Message {
   @@index([messageHandle])
 }
 
+// Whether a phone number has agreed to receive texts. See services/consent.js.
+model SmsConsent {
+  id          Int      @id @default(autoincrement())
+  phoneNumber String   @unique
+  status      String   @default("waiting") // waiting, consented or revoked
+  optInMethod String // web or text
+  optInDate   DateTime @default(now())
+}
+
 model MailingList {
   id           Int      @id @default(autoincrement())
   email        String   @unique
