@@ -102,6 +102,16 @@ model Message {
   @@index([messageHandle])
 }
 
+model MailingList {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  // Identifies the subscriber in unsubscribe links.
+  token        String   @unique
+  isSubscribed Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
 enum Role {
   GUEST
   ASSISTANT

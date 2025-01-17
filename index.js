@@ -20,6 +20,9 @@ app.use(express.json());
 // Webhooks from the messaging providers.
 app.use("/webhooks/sendblue", require("./routes/sendblue"));
 
+// Public: the guest opt-in form and the marketing site's sign-up form.
+app.use("/api/mailing-list", require("./routes/mailingList"));
+
 // Called by the dashboard's server when a host signs in.
 app.use("/api/users", require("./routes/users"));
 
