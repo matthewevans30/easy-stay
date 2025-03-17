@@ -1,4 +1,5 @@
 const express = require("express");
+const jwt = require("jsonwebtoken");
 const asyncHandler = require("../lib/asyncHandler");
 const db = require("../lib/db");
 
@@ -86,6 +87,23 @@ router.delete(
 
     await db.property.delete({ where: { id: property.id } });
     res.status(204).end();
+  })
+);
+
+// The link a host shares with guests so they can agree to receive texts.
+// The token names the property, so the opt-in form needs no sign-in.
+router.get(
+  "/:id/opt-in-link",
+  asyncHandler(async (req, res) => {
+    const property = await findOwned(req.hostId, req.params.id);
+    if (!property) return res.status(404).json({ error: "Property not found" });
+    if (property.optInLink) return res.json({ optInLink: property.optInLink });
+
+    const token = jwt.sign({ propertyId: property.id }, process.env.OPT_IN_SECRET);
+    const optInLink = `${process.env.APP_URL}/opt-in?token=${token}`;
+
+    await db.property.update({ where: { id: property.id }, data: { optInLink } });
+    res.json({ optInLink });
   })
 );
 

@@ -35,11 +35,13 @@ model Property {
   // The property guide, as uploaded to OpenAI.
   fileId        String?
   fileName      String?
+  optInLink     String?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
   user        User         @relation(fields: [userId], references: [id])
   stays       Stay[]
+  smsConsents SmsConsent[]
 
   @@index([userId, slug])
 }
@@ -109,6 +111,9 @@ model SmsConsent {
   status      String   @default("waiting") // waiting, consented or revoked
   optInMethod String // web or text
   optInDate   DateTime @default(now())
+  propertyId  Int?
+
+  property Property? @relation(fields: [propertyId], references: [id], onDelete: Cascade)
 }
 
 model MailingList {
