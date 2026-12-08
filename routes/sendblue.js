@@ -7,6 +7,15 @@ const { logMessage, findStayByPhone } = require("../services/messageLog");
 
 const router = express.Router();
 
+// Sendblue does not sign its webhooks, so the URLs registered with it carry a
+// key that only it and this server know.
+router.use((req, res, next) => {
+  if (req.query.key !== process.env.SENDBLUE_WEBHOOK_KEY) {
+    return res.status(403).json({ error: "Invalid key" });
+  }
+  next();
+});
+
 // A guest sent an iMessage.
 router.post(
   "/incoming",

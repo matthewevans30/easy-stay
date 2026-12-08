@@ -2,7 +2,7 @@ require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
-const { requireHost } = require("./middleware/auth");
+const { requireHost, requireService } = require("./middleware/auth");
 
 const app = express();
 
@@ -26,7 +26,7 @@ app.use("/api/mailing-list", require("./routes/mailingList"));
 app.use("/api/consent", require("./routes/consent"));
 
 // Called by the dashboard's server when a host signs in.
-app.use("/api/users", require("./routes/users"));
+app.use("/api/users", requireService, require("./routes/users"));
 
 // Dashboard routes, scoped to the signed-in host.
 app.use("/api/assistants", requireHost, require("./routes/assistants"));

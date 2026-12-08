@@ -22,7 +22,7 @@ function sendMessage(number, content) {
   return post("/send-message", {
     number,
     content,
-    status_callback: `${process.env.API_URL}/webhooks/sendblue/status`,
+    status_callback: `${process.env.API_URL}/webhooks/sendblue/status?key=${process.env.SENDBLUE_WEBHOOK_KEY}`,
   });
 }
 
